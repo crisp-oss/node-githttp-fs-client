@@ -295,10 +295,14 @@ export interface FileContent {
 
 export interface FileContentPositioned extends FileContent {
   position: number;
+  updated_at?: string;
+  created_at?: string;
 }
 
 export interface GetFileContentOptions {
   seek?: FileSeekOptions;
+  includeUpdatedAt?: boolean;
+  includeCreatedAt?: boolean;
 }
 
 /**
@@ -1070,9 +1074,10 @@ export class GitHTTPFSClient {
   }
 
   /** Read file content, plus the position the file holds in the file order of \
-        its parent directory (optionally narrowed to a line window with seek) */
+        its parent directory (optionally narrowed to a line window with seek, \
+        and optionally with its 'updated_at' and 'created_at' history dates) */
   async getFileContent(collectionId: string, tenantId: string, path: string, options: GetFileContentOptions = {}): Promise<FileContentPositioned> {
-    const { seek } = options;
+    const { seek, includeUpdatedAt, includeCreatedAt } = options;
 
     // Prefix lists travel as JSON-array strings in query parameters, \
     //   except the bare meta value which is passed as-is
@@ -1087,6 +1092,12 @@ export class GitHTTPFSClient {
         : undefined,
       seek_lines_maximum: (seek?.lines_maximum !== undefined)
         ? seek.lines_maximum.toString()
+        : undefined,
+      include_updated_at: (includeUpdatedAt !== undefined)
+        ? includeUpdatedAt.toString()
+        : undefined,
+      include_created_at: (includeCreatedAt !== undefined)
+        ? includeCreatedAt.toString()
         : undefined
     };
 

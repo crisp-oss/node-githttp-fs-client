@@ -190,7 +190,7 @@ const recent = await client.listFiles("notes", "t_1", {
 });
 ```
 
-#### `getFileContent(collectionId, tenantId, path, seek?): Promise<FileContentPositioned>`
+#### `getFileContent(collectionId, tenantId, path, options?): Promise<FileContentPositioned>`
 
 Reads the content of a file. An optional `seek` object narrows `content` to a line window (see [Seek options](#seek-options)).
 
@@ -199,6 +199,22 @@ The returned `position` is the zero-based position the file holds in the file or
 ```ts
 const file = await client.getFileContent("notes", "t_1", "articles/hello.md");
 // { path: "articles/hello.md", content: "...", position: 2 }
+```
+
+Pass `includeUpdatedAt: true` and/or `includeCreatedAt: true` (both default to `false`) to add the file's history dates to the response, each as an RFC 3339 date-time string:
+
+- `updated_at` is the date of the most recent commit that touched the file: a content change, or the move that gave it its current path.
+- `created_at` is the date of the commit that created the file. Moves are followed backward, so a moved file keeps the date it was first created under its original path. A file deleted and later created again at the same path dates from that later creation.
+
+Each key is present only when asked for. They are opt-in because neither date is held by any tree object: the server walks commit history from HEAD to answer them — usually a short walk for `updated_at`, but most of the history for the `created_at` of an old file. Unlike `includeDateType: "created"` on `listFiles()`, which compares the date the file appeared under its *current* path, `created_at` follows moves.
+
+```ts
+const dated = await client.getFileContent("notes", "t_1", "articles/hello.md", {
+  includeUpdatedAt: true,
+  includeCreatedAt: true
+});
+// { path: "articles/hello.md", content: "...", position: 2,
+//   updated_at: "2026-06-18T09:30:00Z", created_at: "2026-06-16T10:00:00Z" }
 ```
 
 #### `fileExists(collectionId, tenantId, path, options?): Promise<boolean>`
