@@ -291,12 +291,12 @@ export interface ListFilesOptions {
 export interface FileContent {
   content: string;
   path: string;
+  updated_at?: string;
+  created_at?: string;
 }
 
 export interface FileContentPositioned extends FileContent {
   position: number;
-  updated_at?: string;
-  created_at?: string;
 }
 
 export interface GetFileContentOptions {
@@ -477,6 +477,8 @@ export interface FileContentBatch {
 
 export interface BatchGetFileContentsOptions {
   seek?: FileSeekOptions;
+  includeUpdatedAt?: boolean;
+  includeCreatedAt?: boolean;
 }
 
 /**
@@ -1287,14 +1289,17 @@ export class GitHTTPFSClient {
 
   /** Read multiple file contents in one request (a null slot means the \
         path does not exist; an optional seek window applies to every file, \
-        overridable per file with a { path, seek } entry) */
+        overridable per file with a { path, seek } entry; 'updated_at' and \
+        'created_at' history dates can be added to every file found) */
   async batchGetFileContents(collectionId: string, tenantId: string, paths: Array<FileContentBatchPath>, options: BatchGetFileContentsOptions = {}): Promise<FileContentBatch> {
-    const { seek } = options;
+    const { seek, includeUpdatedAt, includeCreatedAt } = options;
 
     return this.request(
       `${collectionId}/${tenantId}/batch/files/read`, POST, {
         files: paths,
-        seek
+        seek,
+        include_updated_at: includeUpdatedAt,
+        include_created_at: includeCreatedAt
       }
     );
   }

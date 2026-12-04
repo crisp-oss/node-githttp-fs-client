@@ -409,7 +409,7 @@ await client.rollbackCommit("notes", "t_1", "9b924c1d...", {
 
 ### Batch operations
 
-#### `batchGetFileContents(collectionId, tenantId, paths, seek?): Promise<FileContentBatch>`
+#### `batchGetFileContents(collectionId, tenantId, paths, options?): Promise<FileContentBatch>`
 
 Reads several files in one request. The returned `files` array is index-aligned with `paths`: each slot is either a `{ path, content }` object, or `null` when that path does not exist. An optional `seek` object applies the same line window to every file (see [Seek options](#seek-options)). Each entry of `paths` is either a bare path string, or a `{ path, seek? }` object whose `seek` replaces the shared one for that file (no field-by-field merge). Unlike `getFileContent()`, the slots carry no `position`: a batch spans arbitrary directories, so ordering information would cost one order read per distinct parent — when order matters, `listFiles()` with `applyOrderIndex: true` answers it for a whole tree in one pass.
 
@@ -420,6 +420,19 @@ const batch = await client.batchGetFileContents("notes", "t_1", [
   { path: "articles/long.md", seek: { lines_maximum: 10 } }
 ]);
 // { files: [{ path, content }, null, { path, content }] }
+```
+
+Pass `includeUpdatedAt: true` and/or `includeCreatedAt: true` (both default to `false`) to add `updated_at` / `created_at` to every found slot, with the same meaning as on [`getFileContent()`](#getfilecontentcollectionid-tenantid-path-options-promisefilecontentpositioned) (a `null` slot stays `null`). All the files of a batch are dated by one shared history walk on the server, so a batch costs what its oldest answer costs rather than one walk per file — with `includeCreatedAt`, that is the creation of the oldest file in the batch.
+
+```ts
+const dated = await client.batchGetFileContents("notes", "t_1", [
+  "articles/hello.md",
+  "articles/missing.md"
+], {
+  includeUpdatedAt: true,
+  includeCreatedAt: true
+});
+// { files: [{ path, content, updated_at, created_at }, null] }
 ```
 
 #### `batchReplayHook(collectionId, tenantId, direction, options?): Promise<HookReplay>`
