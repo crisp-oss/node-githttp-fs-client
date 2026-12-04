@@ -301,8 +301,7 @@ export interface FileContentPositioned extends FileContent {
 
 export interface GetFileContentOptions {
   seek?: FileSeekOptions;
-  includeUpdatedAt?: boolean;
-  includeCreatedAt?: boolean;
+  include?: FileIncludeOptions;
 }
 
 /**
@@ -322,6 +321,14 @@ export interface FileSeekOptions {
   from_line_starts_with?: Array<string>;
   to_line_starts_with?: Array<string> | typeof SEEK_TO_FROM_LINE_STARTS_WITH;
   lines_maximum?: number;
+}
+
+/**
+ * Types for include options (getFileContent() and batchGetFileContents())
+ */
+export interface FileIncludeOptions {
+  updated_at?: boolean;
+  created_at?: boolean;
 }
 
 /**
@@ -473,11 +480,6 @@ export type FileContentBatchPath = string | {
 
 export interface FileContentBatch {
   files: Array<FileContent | null>;
-}
-
-export interface FileIncludeOptions {
-  updated_at?: boolean;
-  created_at?: boolean;
 }
 
 export interface BatchGetFileContentsOptions {
@@ -1083,7 +1085,7 @@ export class GitHTTPFSClient {
         its parent directory (optionally narrowed to a line window with seek, \
         and optionally with its 'updated_at' and 'created_at' history dates) */
   async getFileContent(collectionId: string, tenantId: string, path: string, options: GetFileContentOptions = {}): Promise<FileContentPositioned> {
-    const { seek, includeUpdatedAt, includeCreatedAt } = options;
+    const { seek, include } = options;
 
     // Prefix lists travel as JSON-array strings in query parameters, \
     //   except the bare meta value which is passed as-is
@@ -1099,11 +1101,11 @@ export class GitHTTPFSClient {
       seek_lines_maximum: (seek?.lines_maximum !== undefined)
         ? seek.lines_maximum.toString()
         : undefined,
-      include_updated_at: (includeUpdatedAt !== undefined)
-        ? includeUpdatedAt.toString()
+      include_updated_at: (include?.updated_at !== undefined)
+        ? include.updated_at.toString()
         : undefined,
-      include_created_at: (includeCreatedAt !== undefined)
-        ? includeCreatedAt.toString()
+      include_created_at: (include?.created_at !== undefined)
+        ? include.created_at.toString()
         : undefined
     };
 

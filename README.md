@@ -201,7 +201,7 @@ const file = await client.getFileContent("notes", "t_1", "articles/hello.md");
 // { path: "articles/hello.md", content: "...", position: 2 }
 ```
 
-Pass `includeUpdatedAt: true` and/or `includeCreatedAt: true` (both default to `false`) to add the file's history dates to the response, each as an RFC 3339 date-time string:
+Pass an `include` object with `updated_at: true` and/or `created_at: true` (both default to `false`) to add the file's history dates to the response, each as an RFC 3339 date-time string:
 
 - `updated_at` is the date of the most recent commit that touched the file: a content change, or the move that gave it its current path.
 - `created_at` is the date of the commit that created the file. Moves are followed backward, so a moved file keeps the date it was first created under its original path. A file deleted and later created again at the same path dates from that later creation.
@@ -210,8 +210,7 @@ Each key is present only when asked for. They are opt-in because neither date is
 
 ```ts
 const dated = await client.getFileContent("notes", "t_1", "articles/hello.md", {
-  includeUpdatedAt: true,
-  includeCreatedAt: true
+  include: { updated_at: true, created_at: true }
 });
 // { path: "articles/hello.md", content: "...", position: 2,
 //   updated_at: "2026-06-18T09:30:00Z", created_at: "2026-06-16T10:00:00Z" }
@@ -422,7 +421,7 @@ const batch = await client.batchGetFileContents("notes", "t_1", [
 // { files: [{ path, content }, null, { path, content }] }
 ```
 
-Pass an `include` object with `updated_at: true` and/or `created_at: true` (both default to `false`) to add `updated_at` / `created_at` to every found slot, with the same meaning as `includeUpdatedAt` / `includeCreatedAt` on [`getFileContent()`](#getfilecontentcollectionid-tenantid-path-options-promisefilecontentpositioned) (a `null` slot stays `null`). All the files of a batch are dated by one shared history walk on the server, so a batch costs what its oldest answer costs rather than one walk per file — with `created_at`, that is the creation of the oldest file in the batch.
+Pass an `include` object with `updated_at: true` and/or `created_at: true` (both default to `false`) to add `updated_at` / `created_at` to every found slot, with the same meaning as on [`getFileContent()`](#getfilecontentcollectionid-tenantid-path-options-promisefilecontentpositioned) (a `null` slot stays `null`). All the files of a batch are dated by one shared history walk on the server, so a batch costs what its oldest answer costs rather than one walk per file — with `created_at`, that is the creation of the oldest file in the batch.
 
 ```ts
 const dated = await client.batchGetFileContents("notes", "t_1", [
