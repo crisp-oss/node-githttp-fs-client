@@ -422,15 +422,14 @@ const batch = await client.batchGetFileContents("notes", "t_1", [
 // { files: [{ path, content }, null, { path, content }] }
 ```
 
-Pass `includeUpdatedAt: true` and/or `includeCreatedAt: true` (both default to `false`) to add `updated_at` / `created_at` to every found slot, with the same meaning as on [`getFileContent()`](#getfilecontentcollectionid-tenantid-path-options-promisefilecontentpositioned) (a `null` slot stays `null`). All the files of a batch are dated by one shared history walk on the server, so a batch costs what its oldest answer costs rather than one walk per file — with `includeCreatedAt`, that is the creation of the oldest file in the batch.
+Pass an `include` object with `updated_at: true` and/or `created_at: true` (both default to `false`) to add `updated_at` / `created_at` to every found slot, with the same meaning as `includeUpdatedAt` / `includeCreatedAt` on [`getFileContent()`](#getfilecontentcollectionid-tenantid-path-options-promisefilecontentpositioned) (a `null` slot stays `null`). All the files of a batch are dated by one shared history walk on the server, so a batch costs what its oldest answer costs rather than one walk per file — with `created_at`, that is the creation of the oldest file in the batch.
 
 ```ts
 const dated = await client.batchGetFileContents("notes", "t_1", [
   "articles/hello.md",
   "articles/missing.md"
 ], {
-  includeUpdatedAt: true,
-  includeCreatedAt: true
+  include: { updated_at: true, created_at: true }
 });
 // { files: [{ path, content, updated_at, created_at }, null] }
 ```
